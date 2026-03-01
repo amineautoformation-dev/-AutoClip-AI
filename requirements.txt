@@ -1,0 +1,23 @@
+# Outil de téléchargement YouTube
+yt-dlp
+
+# Appels API généraux
+requests==2.31.0
+python-dotenv==1.0.1
+
+# IA - Face Tracking
+mediapipe>=0.10.13
+numpy
+
+# IA - Transcription locale (fallback)
+openai-whisper
+ffmpeg-python>=0.2.0
+srt>=3.5.3
+
+# Validation des réponses API et Config
+pydantic>=2.0.0
+pyyaml>=6.0.1
+
+# Tests
+pytest>=8.0.0
+pytest-mock>=3.12.0
