@@ -53,11 +53,9 @@ Le montage de clips au format court nécessite un temps précieux de visionnage,
 
 ## 🚀 Démarrage Rapide
 
-Pour éviter les "l'enfer des dépendances" FFmpeg ou Python, ce projet est **strictement pensé pour Docker**. 
-
 ### 1. Prérequis
-- [Docker](https://docs.docker.com/get-docker/) et [Docker Compose](https://docs.docker.com/compose/install/) installés et démarrés.
-- Un interpréteur Python local (uniquement pour exécuter le petit script d'orchestration `manage.py`).
+- [Docker Desktop](https://docs.docker.com/get-docker/) installé et **démarré**.
+- [Node.js](https://nodejs.org/) (v18+) pour le frontend Angular.
 
 ### 2. Installation
 ```bash
@@ -65,17 +63,44 @@ git clone https://github.com/votre_profil/AutoClip-AI.git
 cd AutoClip-AI
 cp .env.example .env
 ```
-👉 *Ouvrez le fichier `.env` et renseignez au moins **une** clé API (ex: `GEMINI_API_KEY`). Nous recommandons d'ajouter `GROQ_API_KEY` pour que la transcription audio de Whisper s'effectue en quelques secondes.*
+👉 *Ouvrez le fichier `.env` et renseignez au moins **une** clé API (ex: `DEEPSEEK_API_KEY`). Nous recommandons d'ajouter `GROQ_API_KEY` pour que la transcription Whisper soit ultra-rapide.*
 
-### 3. Exécution d'une vidéo (La Magie opère)
-Utilisez simplement le `manage.py` de contrôle à la racine :
+### 3. Lancement (Mode Web UI — Recommandé)
 
+**Backend** (API FastAPI via Docker) :
 ```bash
-# Lancement classique sur le moteur Auto (Gemini par défaut)
+docker-compose up --build -d
+```
+Le serveur API sera accessible sur `http://localhost:8000` (docs Swagger : `http://localhost:8000/docs`).
+
+**Frontend** (Angular) :
+```bash
+cd frontend
+npm install
+npm start
+```
+L'interface web sera accessible sur **`http://localhost:4200`**.
+
+> 💡 Le proxy Angular (`proxy.conf.json`) redirige automatiquement les appels `/api` vers le backend Docker sur le port 8000.
+
+### 4. Lancement (Mode CLI)
+
+Si vous préférez la ligne de commande sans interface graphique :
+```bash
+# Lancement classique (moteur par défaut depuis settings.yaml)
 python manage.py run clipping-env --url "https://youtube.com/watch?v=VOTRE_VIDEO"
 
-# Lancement en forçant une IA spécifique
+# Forcer un moteur IA spécifique
 python manage.py run clipping-env --url "https://youtube.com/watch?v=..." --engine deepseek
+```
+
+### 5. Arrêt
+```bash
+# Arrêter le backend Docker
+docker-compose down
+
+# Arrêter le frontend (Ctrl+C dans le terminal, ou)
+# Fermer le terminal qui exécute npm start
 ```
 
 ---
