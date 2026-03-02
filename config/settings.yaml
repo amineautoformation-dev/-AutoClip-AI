@@ -1,44 +1,41 @@
-pipeline:
-  engine: auto
-  min_clips: 3
-  max_clips: 7
-  clip_duration:
-    min: 15
-    max: 60
-  structure: episodic
-
-video:
-  output_quality: high
-  max_saturation: 1.2
-  max_contrast: 1.1
-  face_tracking: true
-  subtitles: true
-
-platforms:
-  tiktok:
-    enabled: true
-    resolution: "1080x1920"
-    color_style: vibrant
-  reels:
-    enabled: true
-    resolution: "1080x1920"
-    color_style: warm
-  facebook:
-    enabled: true
-    resolution: "1080x1350"
-    color_style: cinematic
-
 effects:
+  audio:
+    bass_drop_on_punchline: true
+    riser_before_hook: true
+    sfx_enabled: true
+    whoosh_on_transition: true
+  transitions:
+    duration: 0.3
+    style: crossfade
   visual:
-    zoom_on_hook: true
-    zoom_on_climax: true
     shake_on_impact: true
     vignette: true
-  audio:
-    sfx_enabled: true
-    bass_drop_on_punchline: true
-    whoosh_on_transition: true
-    riser_before_hook: true
-  transitions:
-    style: crossfade
-    duration: 0.3
+    zoom_on_climax: true
+    zoom_on_hook: true
+pipeline:
+  clip_duration:
+    max: 20
+    min: 15
+  engine: auto
+  max_clips: 1
+  min_clips: 1
+  structure: episodic
+platforms:
+  facebook:
+    color_style: cinematic
+    enabled: false
+    resolution: 1080x1350
+  reels:
+    color_style: warm
+    enabled: false
+    resolution: 1080x1920
+  tiktok:
+    color_style: vibrant
+    enabled: true
+    resolution: 1080x1920
+video:
+  face_tracking: true
+  max_contrast: 1.1
+  max_saturation: 1.2
+  output_quality: high
+  subtitles: true

@@ -52,7 +52,8 @@ def process_clips(
     json_path: str,
     transcription_path: str,
     output_dir: str = "downloads/clips",
-    effects_plan: dict | None = None
+    effects_plan: dict | None = None,
+    log_fn: callable | None = None
 ) -> None:
     """Découpe la vidéo et génère les clips.
     
@@ -95,6 +96,8 @@ def process_clips(
     
     total = len(clips) * len(platforms)
     print(f"🎬 Début du montage : {len(clips)} clips × {len(platforms)} plateforme(s) = {total} vidéos")
+    if log_fn:
+        log_fn(f"🎬 Montage : {len(clips)} clip(s) × {len(platforms)} plateforme(s) = {total} vidéo(s)")
 
     # Import face tracker avec fallback si activé
     tracker = None
@@ -118,6 +121,8 @@ def process_clips(
                 continue
 
             print(f"\n✂️  Clip {i+1}: {raw_title} ({duration:.1f}s)")
+            if log_fn:
+                log_fn(f"✂️ Clip {i+1}/{len(clips)}: {raw_title} ({duration:.1f}s)")
 
             # Face tracking — position moyenne du visage (UNE SEULE FOIS par clip)
             face_x_center = 0.5  # défaut : centré
@@ -130,6 +135,8 @@ def process_clips(
                     # Clamp entre 0.2 et 0.8 pour éviter les crops extrêmes
                     face_x_center = max(0.2, min(0.8, face_x_center))
                     print(f"   ✅ Visage détecté à X={face_x_center:.2f}")
+                    if log_fn:
+                        log_fn(f"   👤 Face tracking: visage détecté à X={face_x_center:.2f}")
 
             # Récupérer le plan d'effets pour ce clip
             clip_effects = None
@@ -143,7 +150,7 @@ def process_clips(
                 _render_clip(
                     video_path, start_time, duration, raw_title, title, i,
                     face_x_center, transcription_path, output_dir,
-                    platform, clip_effects, src_w, src_h, clip
+                    platform, clip_effects, src_w, src_h, clip, log_fn=log_fn
                 )
     finally:
         # Libérer les ressources MediaPipe après le rendu de tous les clips
@@ -166,7 +173,8 @@ def _render_clip(
     clip_effects: dict | None,
     src_w: int,
     src_h: int,
-    clip_data: dict | None = None
+    clip_data: dict | None = None,
+    log_fn: callable | None = None
 ) -> None:
     """Rend un clip pour une plateforme donnée avec les effets visuels et ear candy."""
 
@@ -238,6 +246,8 @@ def _render_clip(
             vf_parts.extend(visual_fx)
             if visual_fx:
                 print(f"   🎬 {len(visual_fx)} effets visuels appliqués")
+                if log_fn:
+                    log_fn(f"   ✨ {len(visual_fx)} effets visuels appliqués")
         except Exception as e:
             print(f"   ⚠️ Effets visuels ignorés : {e}")
 
@@ -289,6 +299,8 @@ def _render_clip(
         # Validation : vérifier que le fichier existe et fait > 10 Ko
         if os.path.exists(output_file) and os.path.getsize(output_file) > 10240:
             print(f"   ✅ Clip {clip_index+1}{platform_label} → {output_file}")
+            if log_fn:
+                log_fn(f"   ✅ Clip {clip_index+1}{platform_label} → rendu OK")
         else:
             print(f"   ❌ Clip {clip_index+1}{platform_label} — fichier corrompu (trop petit)")
     except subprocess.CalledProcessError as e:
